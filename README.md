@@ -96,7 +96,7 @@ Aplikasi tidak membutuhkan proses build maupun dependensi.
 **Cara 2: lewat server lokal** (disarankan agar penyimpanan konsisten)
 
 ```bash
-python3 -m http.server 8000
+python -m http.server 8000
 ```
 
 Lalu buka `http://localhost:8000` di browser.
