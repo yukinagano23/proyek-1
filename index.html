@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f9">
+  <title>StokKu - Manajemen Stok Barang</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="app">
+
+  <section id="view-list" class="view" hidden>
+    <header class="appbar">
+      <h1>Daftar Stok</h1>
+    </header>
+
+    <div class="search">
+      <span class="search-icon" data-icon="search"></span>
+      <input id="search" type="search" placeholder="Cari barang (cth: Beras, Kopi)..."
+             autocomplete="off" aria-label="Cari barang">
+    </div>
+
+    <div class="summary">
+      <div class="card summary-card">
+        <div>
+          <span class="summary-label">Total Barang</span>
+          <strong id="sum-total" class="summary-value">0</strong>
+        </div>
+        <span class="summary-icon is-primary" data-icon="box"></span>
+      </div>
+      <div class="card summary-card">
+        <div>
+          <span class="summary-label">Stok Menipis</span>
+          <strong id="sum-low" class="summary-value is-low">0</strong>
+        </div>
+        <span class="summary-icon is-low" data-icon="alert-triangle"></span>
+      </div>
+    </div>
+
+    <div class="chips" role="group" aria-label="Filter stok">
+      <button type="button" class="chip" id="chip-all" data-filter="semua">Semua</button>
+      <button type="button" class="chip" id="chip-low" data-filter="menipis">
+        <span class="dot"></span>Stok Menipis (<span id="chip-low-count">0</span>)
+      </button>
+    </div>
+
+    <div id="list" class="list" aria-live="polite"></div>
+
+    <a class="fab" href="#/add">
+      <span data-icon="plus"></span>Tambah Barang
+    </a>
+  </section>
+
+  <section id="view-detail" class="view" hidden>
+    <header class="appbar">
+      <a class="icon-btn" href="#/" aria-label="Kembali"><span data-icon="arrow-left"></span></a>
+      <h1>Detail &amp; Mutasi Stok</h1>
+      <button type="button" class="icon-btn spacer-left" id="btn-delete" aria-label="Hapus barang">
+        <span data-icon="trash"></span>
+      </button>
+    </header>
+    <div id="detail-body"></div>
+  </section>
+
+  <section id="view-add" class="view" hidden>
+    <header class="appbar">
+      <a class="icon-btn" href="#/" aria-label="Kembali"><span data-icon="arrow-left"></span></a>
+      <h1>Tambah Barang Baru</h1>
+    </header>
+
+    <div class="banner">
+      <span class="banner-icon" data-icon="box"></span>
+      <p>Lengkapi data barang agar stok warung lebih mudah dipantau.</p>
+    </div>
+
+    <form id="form-add" class="card form" novalidate>
+      <div class="field span-all">
+        <label for="f-name">Nama Barang <span class="req">*</span></label>
+        <div class="input-wrap" id="name-wrap">
+          <input id="f-name" type="text" placeholder="Contoh: Minyak Goreng Bimoli 1L" autocomplete="off">
+          <span class="input-err-icon" data-icon="alert-circle"></span>
+        </div>
+        <p class="field-error" id="name-error" hidden>Nama barang wajib diisi</p>
+      </div>
+
+      <div class="field">
+        <label for="f-unit">Satuan</label>
+        <select id="f-unit">
+          <option>pcs</option>
+          <option>kg</option>
+          <option>liter</option>
+          <option>dus</option>
+          <option>pak</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Stok Awal</label>
+        <div id="mount-stock"></div>
+      </div>
+
+      <div class="field">
+        <label>Batas Minimum Stok</label>
+        <div id="mount-min"></div>
+        <p class="help">Anda akan diberi peringatan jika stok di bawah angka ini</p>
+      </div>
+
+      <div class="field span-all">
+        <label>Foto Barang <span class="optional">(opsional)</span></label>
+        <input id="f-photo" type="file" accept="image/png,image/jpeg" hidden>
+        <button type="button" id="photo-area" class="photo-area"></button>
+      </div>
+    </form>
+
+    <div class="form-actions">
+      <button type="submit" form="form-add" class="btn primary">Simpan</button>
+      <a class="btn text" href="#/">Batal</a>
+    </div>
+  </section>
+
+</main>
+
+<div id="overlay" class="overlay" hidden></div>
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <div>
+      <h2 id="sheet-title">Catat Barang Masuk / Keluar</h2>
+      <p class="sheet-sub"><span id="sheet-name"></span> • Tersedia: <strong id="sheet-avail"></strong> <span id="sheet-unit-1"></span></p>
+    </div>
+    <button type="button" class="icon-btn tonal" id="sheet-close" aria-label="Tutup"><span data-icon="x"></span></button>
+  </div>
+
+  <div class="toggle" role="group" aria-label="Jenis mutasi">
+    <button type="button" data-type="masuk"><span data-icon="arrow-down"></span>Barang Masuk</button>
+    <button type="button" data-type="keluar"><span data-icon="arrow-up"></span>Barang Keluar</button>
+  </div>
+
+  <div class="field">
+    <label>Jumlah (<span id="sheet-unit-2"></span>)</label>
+    <div id="mount-qty"></div>
+  </div>
+
+  <div class="field">
+    <label for="sheet-note">Catatan (opsional)</label>
+    <input id="sheet-note" type="text" class="plain" placeholder="Contoh: Dari supplier A" autocomplete="off">
+  </div>
+
+  <button type="button" class="btn primary block" id="sheet-save"><span data-icon="check"></span>Simpan</button>
+</div>
+
+<dialog id="dlg-min" aria-labelledby="dlg-min-title">
+  <h2 id="dlg-min-title">Batas Minimum Stok</h2>
+  <div id="mount-dlg-min"></div>
+  <div class="dlg-actions">
+    <button type="button" class="btn text" id="dlg-min-cancel">Batal</button>
+    <button type="button" class="btn primary" id="dlg-min-save">Simpan</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-delete" aria-labelledby="dlg-delete-title">
+  <h2 id="dlg-delete-title">Hapus barang?</h2>
+  <p id="dlg-delete-text" class="dlg-text"></p>
+  <div class="dlg-actions">
+    <button type="button" class="btn text" id="dlg-delete-cancel">Batal</button>
+    <button type="button" class="btn danger" id="dlg-delete-ok">Hapus</button>
+  </div>
+</dialog>
+
+<div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
